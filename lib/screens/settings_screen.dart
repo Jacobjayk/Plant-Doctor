@@ -44,7 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _enableNotifications = prefs.getBool('enable_notifications') ?? false;
       _selectedLanguage = prefs.getString('selected_language') ?? 'English';
     });
-    // Optionally: set app locale here if you want to change language immediately
+    // set app locale here to change language immediately
     // _setLocale(_selectedLanguage);
   }
 
@@ -61,7 +61,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  // Optionally, implement locale change (requires MaterialApp to support locale changes)
   // void _setLocale(String language) {
   //   final code = _supportedLanguages[language] ?? 'en';
   //   MyApp.setLocale(context, Locale(code));
