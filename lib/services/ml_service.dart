@@ -11,19 +11,20 @@ class MLService {
 
   // Model configuration
   static const String _modelPath = 'assets/models/plant_disease.tflite';
-  static const int _inputSize = 224; // Common input size for plant disease models
+  static const int _inputSize =
+      224; // Common input size for plant disease models
   static const int _numChannels = 3; // RGB
-  
+
   bool get isInitialized => _isInitialized;
 
   Future<void> initialize() async {
     try {
       // Load the TensorFlow Lite model
       _interpreter = await Interpreter.fromAsset(_modelPath);
-      
+
       // Initialize labels - these are the disease classes the model can predict
       _labels = _getPlantDiseaseLabels();
-      
+
       _isInitialized = true;
       print('ML Service initialized successfully');
     } catch (e) {
@@ -62,7 +63,8 @@ class MLService {
       final maxConfidence = predictions[maxIndex];
 
       final labels = _getPlantDiseaseLabels();
-      String diseaseName = (maxIndex < labels.length) ? labels[maxIndex] : 'Unknown';
+      String diseaseName =
+          (maxIndex < labels.length) ? labels[maxIndex] : 'Unknown';
       String diseaseId = _getDiseaseId(diseaseName);
 
       // Confidence threshold (0.55 = 50%)
@@ -74,13 +76,15 @@ class MLService {
 
       print('Predicted label: $diseaseName');
       print('Generated diseaseId: $diseaseId');
-      
+
       return {
         'disease_name': diseaseName,
         'confidence': maxConfidence,
         'disease_id': diseaseId,
         'all_predictions': Map.fromIterables(
-          labels.length == predictions.length ? labels : List.generate(predictions.length, (i) => 'Class $i'),
+          labels.length == predictions.length
+              ? labels
+              : List.generate(predictions.length, (i) => 'Class $i'),
           predictions,
         ),
       };
@@ -91,7 +95,8 @@ class MLService {
   }
 
   // Update _preprocessImage to accept inputShape and return correct type
-  Future<dynamic> _preprocessImage(Uint8List imageBytes, List<int> inputShape) async {
+  Future<dynamic> _preprocessImage(
+      Uint8List imageBytes, List<int> inputShape) async {
     // Decode the image
     img.Image? image = img.decodeImage(imageBytes);
     if (image == null) {
@@ -99,8 +104,8 @@ class MLService {
     }
 
     // Force to 128x128x3 as required by your model
-    final height = 128;
-    final width = 128;
+    final height = 224;
+    final width = 224;
     final channels = 3;
     print('Resizing to width: $width, height: $height, channels: $channels');
 
@@ -117,9 +122,9 @@ class MLService {
     for (int y = 0; y < height; y++) {
       for (int x = 0; x < width; x++) {
         final pixel = resizedImage.getPixel(x, y);
-        input[index++] = pixel.r.toDouble();
-        input[index++] = pixel.g.toDouble();
-        input[index++] = pixel.b.toDouble();
+        input[index++] = pixel.r / 255.0;
+        input[index++] = pixel.g / 255.0;
+        input[index++] = pixel.b / 255.0;
       }
     }
 
@@ -132,7 +137,7 @@ class MLService {
   int _getMaxIndex(List<double> predictions) {
     double maxValue = predictions[0];
     int maxIndex = 0;
-    
+
     for (int i = 1; i < predictions.length; i++) {
       if (predictions[i] > maxValue) {
         maxValue = predictions[i];
@@ -141,48 +146,19 @@ class MLService {
     }
     return maxIndex;
   }
+
   List<String> _getPlantDiseaseLabels() {
     return [
-      // 39 classes, order must match your model's training exactly!
-      'Apple___Apple_scab',
-      'Apple___Black_rot',
-      'Apple___Cedar_apple_rust',
-      'Apple___healthy',
-      'Blueberry___healthy',
-      'Cherry_(including_sour)___Powdery_mildew',
-      'Cherry_(including_sour)___healthy',
-      'Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot',
-      'Corn_(maize)___Common_rust_',
-      'Corn_(maize)___Northern_Leaf_Blight',
-      'Corn_(maize)___healthy',
-      'Grape___Black_rot',
-      'Grape___Esca_(Black_Measles)',
-      'Grape___Leaf_blight_(Isariopsis_Leaf_Spot)',
-      'Grape___healthy',
-      'Orange___Haunglongbing_(Citrus_greening)',
-      'Peach___Bacterial_spot',
-      'Peach___healthy',
-      'Pepper,_bell___Bacterial_spot',
-      'Pepper,_bell___healthy',
-      'Potato___Early_blight',
-      'Potato___Late_blight',
-      'Potato___healthy',
-      'Raspberry___healthy',
-      'Soybean___healthy',
-      'Squash___Powdery_mildew',
-      'Strawberry___Leaf_scorch',
-      'Strawberry___healthy',
-      'Tomato___Bacterial_spot',
-      'Tomato___Early_blight',
-      'Tomato___Late_blight',
-      'Tomato___Leaf_Mold',
-      'Tomato___Septoria_leaf_spot',
-      'Tomato___Spider_mites',
-      'Tomato___Target_Spot',
-      'Tomato___Tomato_Yellow_Leaf_Curl_Virus',
-      'Tomato___Tomato_mosaic_virus',
       'Tomato___healthy',
-      'Unknown', // <-- Make sure this is the 39th class, matching your model
+      'Tomato___Tomato_mosaic_virus',
+      'Tomato___Tomato_Yellow_Leaf_Curl_Virus',
+      'Tomato___Target_Spot',
+      'Tomato___Spider_mites Two-spotted_spider_mite',
+      'Tomato___Septoria_leaf_spot',
+      'Tomato___Leaf_Mold',
+      'Tomato___Late_blight',
+      'Tomato___Early_blight',
+      'Tomato___Bacterial_spot'
     ];
   }
 
@@ -191,7 +167,8 @@ class MLService {
     // Example: 'Apple___Cedar_apple_rust' -> 'apple_cedar_apple_rust'
     return diseaseName
         .toLowerCase()
-        .replaceAll(RegExp(r'[\(\),\-]'), '') // remove parentheses, commas, hyphens
+        .replaceAll(
+            RegExp(r'[\(\),\-]'), '') // remove parentheses, commas, hyphens
         .replaceAll('___', '_')
         .replaceAll('__', '_')
         .replaceAll(' ', '_');
@@ -202,4 +179,3 @@ class MLService {
     _isInitialized = false;
   }
 }
-
